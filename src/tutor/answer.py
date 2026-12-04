@@ -64,6 +64,24 @@ def is_greeting(text: str) -> bool:
     return bool(_GREETING.match((text or "").strip()))
 
 
+def _library(question: str) -> Grounded:
+    """The corpus fallback, shared by the page and no-page paths."""
+    # Scan past the top hit: a correct answer to a shape question ("capital of
+    # Australia") can rank below several articles that merely mention the words.
+    hits = get_knowledge().search(question, limit=100)
+    for hit in hits:
+        if hit["score"] < MIN_REFERENCE_SCORE:
+            continue
+        if not source_answers(question, hit):
+            continue
+        return Grounded(
+            context=hit["lead"][:CONTEXT_CHARS],
+            sources=[hit["lead"]],
+            title=hit["title"],
+        )
+    return Grounded()
+
+
 def ground(question: str, page: Page | None) -> Grounded:
     """Attached page first, then the corpus the model was trained on."""
     # "hello there" must not pull in an article that happens to be called that.
@@ -72,6 +90,11 @@ def ground(question: str, page: Page | None) -> Grounded:
 
     if page is not None:
         if page.source != "screen" and looks_like_chrome(page.text):
+            # The scrape is the site's menu. Do not quote it — but do not block a
+            # library answer the student asked for either.
+            found = _library(question)
+            if found.sources:
+                return found
             return Grounded(title=page.title, unreadable=True)
         context = grounded_context(page, question, limit=3, max_chars=CONTEXT_CHARS)
         sources = [p.text for p in rank_passages(page, question, limit=3)]
@@ -90,20 +113,7 @@ def ground(question: str, page: Page | None) -> Grounded:
             context = page.text.strip()[:CONTEXT_CHARS]
         return Grounded(context=context, sources=sources, title=page.title)
 
-    # Scan past the top hit: a correct answer to a shape question ("capital of
-    # Australia") can rank below several articles that merely mention the words.
-    hits = get_knowledge().search(question, limit=100)
-    for hit in hits:
-        if hit["score"] < MIN_REFERENCE_SCORE:
-            continue
-        if not source_answers(question, hit):
-            continue
-        return Grounded(
-            context=hit["lead"][:CONTEXT_CHARS],
-            sources=[hit["lead"]],
-            title=hit["title"],
-        )
-    return Grounded()
+    return _library(question)
 
 
 PAGE_UNREADABLE = (
@@ -155,7 +165,7 @@ def strip_question_wrapper(question: str) -> str:
     compute 4; only an empty remainder is a request to paste the question.
     """
     text = (question or "").strip()
-    match = _PAGE_QUESTION_ASK.match(text)
+    match = _PAGE_QUESTION_ASK.search(text)
     if match:
         rest = text[match.end() :].strip(" :,-\t")
         return rest or text

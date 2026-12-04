@@ -40,7 +40,7 @@ _FUNCTION_WORDS = {
 def looks_like_chrome(text: str) -> bool:
     """True when the scraped text is mostly the site's menu, not its content."""
     words = re.findall(r"[A-Za-z][A-Za-z'-]*", text or "")
-    if len(words) < 40:
+    if len(words) < 15:
         return False
     function_ratio = sum(1 for w in words if w.lower() in _FUNCTION_WORDS) / len(words)
     capital_ratio = sum(1 for w in words if w[0].isupper()) / len(words)
@@ -55,7 +55,7 @@ def _terms(text: str) -> list[str]:
     ]
 
 
-def sentences(text: str, min_chars: int = 45, max_sentences: int = 400) -> list[str]:
+def sentences(text: str, min_chars: int = 24, max_sentences: int = 400) -> list[str]:
     flat = re.sub(r"\s+", " ", text).strip()
     out: list[str] = []
     for piece in _SENTENCE.split(flat):
