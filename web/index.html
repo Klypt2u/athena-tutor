@@ -189,7 +189,7 @@
       <li>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder in this project.</li>
       <li>Click the Athena icon in your toolbar, then pick any tab.</li>
     </ol>
-    <p class="modal-note">The extension only reads the tab you click and only sends it to <code>127.0.0.1:8000</code>.</p>
+    <p class="modal-note">The extension only reads the tab you click. Its popup's <strong>Server</strong> field must match this page's address — <code>127.0.0.1:8000</code> for the local tutor, <code>127.0.0.1:8020</code> for the Groq build.</p>
     <div class="modal-actions">
       <button class="ghost-btn" id="modal-paste">Paste the URL instead</button>
       <button class="primary-btn" id="modal-ok">Got it</button>
@@ -198,6 +198,6 @@
 
   <div class="sidebar-backdrop is-hidden" id="sidebar-backdrop"></div>
   <div class="toasts" id="toasts" aria-live="assertive"></div>
-  <script src="/app.js?v=13"></script>
+  <script src="/app.js?v=14"></script>
 </body>
 </html>

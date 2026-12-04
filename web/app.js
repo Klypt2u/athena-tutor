@@ -374,7 +374,11 @@ async function sendToModel() {
     if (!assistant.content) assistant.content = "_No output._";
   } catch (error) {
     assistant.error = true;
-    assistant.content = `Something went wrong: ${error.message}`;
+    // A stream can die after half the answer has arrived; keep what the student saw.
+    const partial = (assistant.content || "").trim();
+    assistant.content = partial
+      ? `${partial}\n\n_(the connection stopped here: ${error.message})_`
+      : `Something went wrong: ${error.message}`;
     toast(error.message, true);
   } finally {
     setStreaming(false);

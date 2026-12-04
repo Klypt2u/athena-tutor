@@ -8,6 +8,13 @@ the browser extension and the Hugging Face Space. No pretrained weights anywhere
 python -m tutor.server --port 8000      # then open http://127.0.0.1:8000
 ```
 
+A second, separate build serves the same page with **Groq's API** as the model. Put the
+key in `.groq_key` (gitignored) or in `GROQ_API_KEY`, then:
+
+```bash
+python -m uvicorn groq_app:app --port 8020   # then open http://127.0.0.1:8020
+```
+
 ---
 
 ## What this is

@@ -1,8 +1,10 @@
 /* Athena tab sender: pick an open tab, scrape its text, hand it to the local server. */
 
-const SERVER = "http://127.0.0.1:8000";
+const DEFAULT_SERVER = "http://127.0.0.1:8000";
+let SERVER = DEFAULT_SERVER;
 
 const note = document.getElementById("note");
+const serverInput = document.getElementById("server");
 const list = document.getElementById("tabs");
 const search = document.getElementById("search");
 
@@ -143,6 +145,28 @@ async function sendUrl() {
     button.disabled = false;
   }
 }
+
+function normalizeServer(value) {
+  const cleaned = String(value || "").trim().replace(/\/+$/, "");
+  return /^https?:\/\//i.test(cleaned) ? cleaned : DEFAULT_SERVER;
+}
+
+chrome.storage.local
+  .get(["server"])
+  .then(({ server }) => {
+    SERVER = normalizeServer(server);
+    serverInput.value = SERVER;
+  })
+  .catch(() => {
+    serverInput.value = SERVER;
+  });
+
+serverInput.addEventListener("change", () => {
+  SERVER = normalizeServer(serverInput.value);
+  serverInput.value = SERVER;
+  chrome.storage.local.set({ server: SERVER });
+  say(`Sending to ${SERVER}`);
+});
 
 search.addEventListener("input", render);
 document.getElementById("url-send").addEventListener("click", sendUrl);

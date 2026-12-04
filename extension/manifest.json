@@ -3,8 +3,14 @@
   "name": "Athena — read this tab",
   "version": "1.0.0",
   "description": "Send the page you are reading to your local Athena tutor so it can answer questions about it.",
-  "permissions": ["tabs", "scripting", "activeTab"],
-  "host_permissions": ["<all_urls>", "http://127.0.0.1:8000/*", "http://localhost:8000/*"],
+  "permissions": ["tabs", "scripting", "activeTab", "storage"],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8020/*",
+    "http://localhost:8020/*"
+  ],
   "action": {
     "default_title": "Send this tab to Athena",
     "default_popup": "popup.html"
