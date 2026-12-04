@@ -1,0 +1,7 @@
+# AWS Lambda runtime for the free build. Uvicorn is not needed because Lambda
+# invokes the ASGI app through Mangum; torch and Gradio are never installed.
+# Pinned to the versions tested with the Function URL handler, so a rebuild does not
+# silently change the package Lambda runs.
+fastapi==0.165.1
+pydantic==2.14.4
+mangum==0.22.0

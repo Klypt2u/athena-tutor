@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Athena · grades 1–12 tutor</title>
+  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%230e0e12'/><path d='M9 9h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H9z' fill='%23f2b463'/><path d='M23 9h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H23z' fill='%23f2b463' opacity='.55'/></svg>" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="glow glow-a"></span>
+    <span class="glow glow-b"></span>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 5.5h5.2A2.3 2.3 0 0 1 12.5 7.8V19a3 3 0 0 0-3-3H5z" fill="currentColor"/>
+            <path d="M19 5.5h-5.2A2.3 2.3 0 0 0 11.5 7.8V19a3 3 0 0 1 3-3H19z" fill="currentColor" opacity=".5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Athena</span>
+          <span class="brand-sub">grades 1–12 tutor</span>
+        </div>
+      </div>
+
+      <button class="new-chat" id="new-chat" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        New chat
+      </button>
+
+      <section class="panel" aria-labelledby="ctx-title">
+        <div class="panel-head">
+          <h2 id="ctx-title">Page context</h2>
+          <span class="pill pill-quiet" id="page-state">none</span>
+        </div>
+
+        <form class="url-row" id="url-form" autocomplete="off">
+          <input id="url-input" type="text" inputmode="url" placeholder="Paste a link…" aria-label="Page URL" />
+          <button type="submit" class="icon-btn" aria-label="Read this page">
+            <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+
+        <button class="ghost-btn" id="tab-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M3.5 9h17" stroke="currentColor" stroke-width="1.6"/></svg>
+          Use a tab I have open
+        </button>
+
+        <button class="ghost-btn" id="share-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8 20h8M12 16.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Share a window or screen
+        </button>
+
+        <button class="ghost-btn" id="shot-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4.5 17l4.6-4.4 3.2 3 2.6-2.3 4.6 4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+          Use a screenshot instead
+        </button>
+        <input type="file" id="shot-input" accept="image/png,image/jpeg,image/webp" hidden />
+        <p class="fineprint panel-note">No picker? Take a screenshot of the window and choose the file — it is read the same way.</p>
+
+        <div class="screen-strip is-hidden" id="screen-strip">
+          <video id="screen-video" muted playsinline></video>
+          <div class="screen-row">
+            <span class="screen-status" id="screen-status">Starting…</span>
+            <button class="mini-btn" id="screen-stop" type="button">Stop</button>
+          </div>
+        </div>
+
+        <div class="page-card is-hidden" id="page-card">
+          <div class="page-favicon" id="page-favicon">◆</div>
+          <div class="page-meta">
+            <p class="page-title" id="page-title">Untitled</p>
+            <p class="page-url" id="page-url"></p>
+            <p class="page-stats" id="page-stats"></p>
+          </div>
+          <button class="icon-btn icon-btn-sm" id="page-clear" aria-label="Remove page context">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="level-title">
+        <div class="panel-head"><h2 id="level-title">Level</h2></div>
+        <div class="field">
+          <label for="grade">Grade</label>
+          <select id="grade">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option selected>6</option><option>7</option><option>8</option>
+            <option>9</option><option>10</option><option>11</option><option>12</option>
+            <option value="">Any</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <select id="subject">
+            <option value="">Any</option>
+            <option>math</option><option>science</option><option>reading</option>
+            <option>history</option><option>literature</option><option>writing</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="voice-title">
+        <div class="panel-head"><h2 id="voice-title">Voice</h2></div>
+        <div class="segmented" id="persona-group" role="group" aria-label="Tutor voice">
+          <button type="button" data-persona="warm" class="is-active">Warm</button>
+          <button type="button" data-persona="coach">Coach</button>
+          <button type="button" data-persona="straight">Straight</button>
+        </div>
+        <label class="switch" for="teach-toggle">
+          <input type="checkbox" id="teach-toggle" />
+          <span class="switch-track" aria-hidden="true"><span class="switch-dot"></span></span>
+          <span class="switch-label">Teach me the method</span>
+        </label>
+      </section>
+
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="crumb">Athena</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb crumb-strong" id="crumb">New chat</span>
+        </div>
+        <div class="topbar-right">
+          <button class="chip chip-voice" id="voice-chip" type="button" title="Change the tutor's voice">Warm</button>
+          <span class="chip is-hidden" id="topbar-page"></span>
+          <button class="icon-btn" id="clear-btn" aria-label="Clear conversation" title="Clear conversation">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 12h9l1-12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn menu-btn" id="menu-btn" type="button"
+                  aria-label="Open settings" aria-controls="sidebar" aria-expanded="false" title="Settings, voice and screen sharing">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Conversation">
+        <div class="empty" id="empty">
+          <div class="empty-mark" aria-hidden="true">✳</div>
+          <h1 class="empty-title">What are we learning today?</h1>
+          <p class="empty-sub" id="empty-sub">Ask anything from grade 1 to grade 12 — or attach a page and I'll read it with you.</p>
+          <div class="suggestions" id="suggestions">
+            <button class="suggestion" data-q="124 × 241">124 × 241</button>
+            <button class="suggestion" data-q="Explain photosynthesis for a grade 5 student.">Explain photosynthesis</button>
+            <button class="suggestion" data-q="What is the difference between a simile and a metaphor?">Simile vs metaphor</button>
+            <button class="suggestion" data-q="Solve 3x + 5 = 20 and show each step.">Solve 3x + 5 = 20</button>
+            <button class="suggestion" data-q="Write an essay about climate change">Write an essay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-shell">
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="input" rows="1" placeholder="Ask a question…" aria-label="Your question"></textarea>
+          <div class="composer-bar">
+            <div class="composer-left">
+              <button type="button" class="icon-btn" id="attach-btn" title="Attach a page" aria-label="Attach a page">
+                <svg viewBox="0 0 24 24"><path d="M9 12.5l5.2-5.2a3.2 3.2 0 0 1 4.5 4.5l-7 7a5 5 0 0 1-7-7l6.6-6.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+              </button>
+              <span class="hint" id="attach-hint">Enter to send · Shift+Enter for a new line</span>
+            </div>
+            <button type="submit" class="send" id="send" aria-label="Send">
+              <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="tab-modal">
+    <div class="modal-head">
+      <h2>Reading a tab you have open</h2>
+      <button class="icon-btn" id="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="modal-lead">A web page can't look at your other tabs — browsers forbid it. The bundled extension can, in three steps:</p>
+    <ol class="steps">
+      <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+      <li>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder in this project.</li>
+      <li>Click the Athena icon in your toolbar, then pick any tab.</li>
+    </ol>
+    <p class="modal-note">The extension only reads the tab you click and only sends it to <code>127.0.0.1:8000</code>.</p>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="modal-paste">Paste the URL instead</button>
+      <button class="primary-btn" id="modal-ok">Got it</button>
+    </div>
+  </dialog>
+
+  <div class="sidebar-backdrop is-hidden" id="sidebar-backdrop"></div>
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+  <script src="/app.js?v=13"></script>
+</body>
+</html>
