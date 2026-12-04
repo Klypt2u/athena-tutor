@@ -21,6 +21,7 @@ from .answer import (
     ground,
     is_greeting,
     page_question_note,
+    strip_question_wrapper,
 )
 from .arith import try_solve, undefined_reason
 from .essay import essay_answer, is_essay_request, parse_request
@@ -95,7 +96,7 @@ def answer(
     if teach and not question.strip():
         return finish(ASK_FOR_TOPIC)
 
-    calculation = try_solve(question)
+    calculation = try_solve(strip_question_wrapper(question))
     if calculation and not teach:
         return finish(
             f"**{calculation}**\n\nComputed exactly, not estimated.",

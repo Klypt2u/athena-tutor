@@ -50,6 +50,7 @@ from .answer import (
     ground,
     is_greeting,
     page_question_note,
+    strip_question_wrapper,
     GREETING_REPLY,
 )
 from .arith import try_solve, undefined_reason
@@ -237,7 +238,7 @@ def prepare(
         note = solve_equation(question) or formula_answer(question)
     if teach and not question.strip():
         note = ASK_FOR_TOPIC
-    calculation = None if note else try_solve(question)
+    calculation = None if note else try_solve(strip_question_wrapper(question))
     if not note:
         # "answer the question on ixl" with no question in the scraped text: ask for
         # it instead of quoting the site's menu back as an answer.

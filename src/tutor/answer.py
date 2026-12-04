@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+from .arith import try_solve
 from .knowledge import get_knowledge, source_answers
 from .page_qa import grounded_context, rank_passages
 from .webread import Page
@@ -108,17 +109,66 @@ PAGE_QUESTION_UNREADABLE = (
     "Paste the question here (or type it) and I'll solve it."
 )
 
-# "answer the question on ixl", "solve this question", "what's the answer on the page":
-# an instruction to answer the page's question, with no question attached.
+ASK_FOR_QUESTION = (
+    "I don't see a question in your message — paste it here (or type it) and I'll solve it."
+)
+
+# "answer the question on ixl", "solve this question": an instruction to answer a
+# question the student has in mind but has not typed.
 _PAGE_QUESTION_ASK = re.compile(
-    r"\b(?:answer|solve|do|work out)\s+(?:the|this|that|my)?\s*question\b"
-    r"|\bwhat(?:'s| is)\s+the\s+answer\s+(?:on|to)\b",
+    r"^\s*(?:please\s+|can you\s+)?(?:answer|solve|do|work out)\s+"
+    r"(?:the|this|that|my)?\s*question\b",
+    re.IGNORECASE,
+)
+# "what is the answer to 2+2": the wrapper adds nothing to the maths.
+_ANSWER_TO = re.compile(
+    r"^\s*(?:what(?:'s| is)\s+)?the\s+answer\s+to\s+(?P<rest>.+)$",
     re.IGNORECASE,
 )
 
 
 def asks_for_page_question(question: str) -> bool:
-    return bool(_PAGE_QUESTION_ASK.search(question or ""))
+    text = question or ""
+    return bool(_PAGE_QUESTION_ASK.search(text)) or bool(
+        re.search(r"answer\s+(?:on|to)\s+the\s+page", text, re.IGNORECASE)
+    )
+
+
+def strip_question_wrapper(question: str) -> str:
+    """Remove "answer the question", leaving anything the student did type.
+
+    "do the question 5+5" must compute 10, and "what is the answer to 2+2" must
+    compute 4; only an empty remainder is a request to paste the question.
+    """
+    text = (question or "").strip()
+    match = _PAGE_QUESTION_ASK.match(text)
+    if match:
+        rest = text[match.end() :].strip(" :,-\t")
+        return rest or text
+    match = _ANSWER_TO.match(text)
+    if match:
+        return match.group("rest").strip(" ?\t")
+    return text
+
+
+_QUESTION_SENTENCE = re.compile(r"[^?\n]{8,240}\?")
+_QUESTION_LABEL = re.compile(
+    r"^\s*(?:(?:q(?:uestion)?|problem)\s*\d*\s*[:.)-]\s*|solve\s*:?\s*|"
+    r"answer\s*:?\s*|(?:\d+)\s*[.)]\s*)",
+    re.IGNORECASE,
+)
+
+
+def find_page_question(page: Page) -> str:
+    """The first question sentence in a page, if it has one.
+
+    Worksheet text often prefixes it with a label ("Solve:", "Q3."), which the
+    arithmetic parser cannot read; drop the label before solving.
+    """
+    match = _QUESTION_SENTENCE.search(page.text or "")
+    if not match:
+        return ""
+    return _QUESTION_LABEL.sub("", match.group(0)).strip()
 
 
 def page_site(page: Page) -> str:
@@ -129,19 +179,32 @@ def page_site(page: Page) -> str:
 
 
 def page_question_note(question: str, page: Page | None) -> str | None:
-    """Ask for the question when the student means the one on the page.
+    """Ask for the question when the student means one we cannot see.
 
     A practice site draws its problems on the page; the text we can scrape is the
     surrounding menu. Quoting that menu back as the answer is the bug this guards
-    against. If the scraped text does hold a question mark, the normal page path
-    still runs.
+    against. If the scraped text does hold a question, solve it when the maths is
+    exact; otherwise let the normal page path quote it.
     """
-    if page is None or not asks_for_page_question(question):
+    if not asks_for_page_question(question):
         return None
+    if page is None:
+        rest = strip_question_wrapper(question)
+        if rest != question and try_solve(rest):
+            return None
+        return ASK_FOR_QUESTION
     # A shared window is the one case where the question really is in the text: the
     # student put it on screen for us. A tab scrape is mostly the site's menu.
     if page.source == "screen" and "?" in page.text:
         return None
+    found = find_page_question(page)
+    if found:
+        solved = try_solve(found)
+        if solved:
+            return (
+                f"**{solved}**\n\nThe question on the page was: {found}\n"
+                "Computed exactly, not estimated."
+            )
     return PAGE_QUESTION_UNREADABLE.format(site=page_site(page))
 
 
