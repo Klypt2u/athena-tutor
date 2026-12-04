@@ -113,7 +113,7 @@ async function sendTab(tab, button) {
     const message = String(error.message || error);
     say(
       message.includes("Failed to fetch")
-        ? "Athena is not running. Start it with: python -m tutor.server"
+        ? `Nothing is running at ${SERVER}. Start that server, or change the Server field.`
         : message,
       true
     );
@@ -151,20 +151,28 @@ function normalizeServer(value) {
   return /^https?:\/\//i.test(cleaned) ? cleaned : DEFAULT_SERVER;
 }
 
-chrome.storage.local
-  .get(["server"])
-  .then(({ server }) => {
-    SERVER = normalizeServer(server);
-    serverInput.value = SERVER;
-  })
-  .catch(() => {
-    serverInput.value = SERVER;
-  });
+// chrome.storage exists in the extension; opening popup.html as a plain file must
+// not throw before the list renders.
+const storage = globalThis.chrome && chrome.storage ? chrome.storage.local : null;
+
+if (storage) {
+  storage
+    .get(["server"])
+    .then(({ server }) => {
+      SERVER = normalizeServer(server);
+      serverInput.value = SERVER;
+    })
+    .catch(() => {
+      serverInput.value = SERVER;
+    });
+} else {
+  serverInput.value = SERVER;
+}
 
 serverInput.addEventListener("change", () => {
   SERVER = normalizeServer(serverInput.value);
   serverInput.value = SERVER;
-  chrome.storage.local.set({ server: SERVER });
+  if (storage) storage.set({ server: SERVER });
   say(`Sending to ${SERVER}`);
 });
 

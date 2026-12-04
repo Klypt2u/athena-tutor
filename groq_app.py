@@ -158,16 +158,8 @@ class FrameRequest(BaseModel):
     url: str = ""
 
 
-class AskRequest(BaseModel):
-    question: str
-    grade: str = ""
-    subject: str = ""
-    page_id: str | None = None
-    max_tokens: int = DEFAULT_MAX_TOKENS
-    temperature: float = 0.4
-    persona: str = "warm"
-    teach: bool = False
-    session: str = ""
+class AskRequest(ChatRequest):
+    question: str = ""
 
 
 def page_for(page_id: str | None) -> Page | None:
@@ -282,6 +274,8 @@ def chat(request: ChatRequest) -> StreamingResponse:
             status_code=503,
             detail="No Groq key on the server: put it in .groq_key or GROQ_API_KEY.",
         )
+    if not any(m.role == "user" and m.content.strip() for m in request.messages):
+        raise HTTPException(status_code=400, detail="A question is required.")
     messages = groq_messages(request)
     page = page_for(request.page_id)
 
@@ -317,6 +311,8 @@ def ask(request: AskRequest) -> dict:
             status_code=503,
             detail="No Groq key on the server: put it in .groq_key or GROQ_API_KEY.",
         )
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="A question is required.")
     chat_request = ChatRequest(
         messages=[Message(role="user", content=request.question)],
         grade=request.grade,
