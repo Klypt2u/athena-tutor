@@ -269,6 +269,8 @@ button { cursor: pointer; border: none; background: none; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* Without this the column grows past 100dvh and the thread never scrolls. */
+  min-height: 0;
   position: relative;
 }
 
@@ -302,9 +304,13 @@ button { cursor: pointer; border: none; background: none; }
 
 .thread {
   flex: 1;
+  /* A flex item defaults to min-height: auto, which lets a long chat push the
+     composer off-screen instead of scrolling inside the thread. */
+  min-height: 0;
   overflow-y: auto;
   padding: 34px 26px 22px;
   scroll-behavior: smooth;
+  overscroll-behavior: contain;
 }
 .thread > * { max-width: 780px; margin-inline: auto; }
 

@@ -29,3 +29,6 @@ checkpoints/
 *.bin
 *.pt
 *.safetensors
+
+# Groq API key (server-side only)
+.groq_key
