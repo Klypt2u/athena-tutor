@@ -25,6 +25,28 @@ _STOPWORDS = {
 }
 
 
+# Menu text is not prose: it has few function words and a high share of title-case
+# labels. Quoting it as an answer is the failure this test exists to stop.
+_FUNCTION_WORDS = {
+    "the", "a", "an", "and", "or", "of", "to", "in", "is", "are", "was", "were",
+    "that", "this", "it", "for", "with", "on", "at", "by", "as", "be", "you",
+    "we", "they", "he", "she", "his", "her", "not", "but", "from", "have", "has",
+    "had", "can", "will", "would", "there", "their", "what", "which", "who",
+    "when", "where", "why", "how", "do", "does", "did", "if", "so", "than", "then",
+    "because",
+}
+
+
+def looks_like_chrome(text: str) -> bool:
+    """True when the scraped text is mostly the site's menu, not its content."""
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", text or "")
+    if len(words) < 40:
+        return False
+    function_ratio = sum(1 for w in words if w.lower() in _FUNCTION_WORDS) / len(words)
+    capital_ratio = sum(1 for w in words if w[0].isupper()) / len(words)
+    return function_ratio < 0.22 and capital_ratio > 0.35
+
+
 def _terms(text: str) -> list[str]:
     return [
         word

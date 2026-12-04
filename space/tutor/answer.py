@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 from .arith import try_solve
 from .knowledge import get_knowledge, source_answers
-from .page_qa import grounded_context, rank_passages
+from .page_qa import grounded_context, looks_like_chrome, rank_passages
 from .webread import Page
 
 # A retrieved article has to be a real match, not a passing mention.
@@ -43,6 +43,7 @@ class Grounded:
     context: str = ""
     sources: list[str] = field(default_factory=list)
     title: str = ""
+    unreadable: bool = False
 
 
 _GREETING = re.compile(
@@ -70,6 +71,8 @@ def ground(question: str, page: Page | None) -> Grounded:
         return Grounded()
 
     if page is not None:
+        if page.source != "screen" and looks_like_chrome(page.text):
+            return Grounded(title=page.title, unreadable=True)
         context = grounded_context(page, question, limit=3, max_chars=CONTEXT_CHARS)
         sources = [p.text for p in rank_passages(page, question, limit=3)]
         if (
@@ -103,6 +106,11 @@ def ground(question: str, page: Page | None) -> Grounded:
     return Grounded()
 
 
+PAGE_UNREADABLE = (
+    "I reached {site}, but the text I got was the site's menu, not the page itself. "
+    "Paste the question or the passage you mean and I'll work from that."
+)
+
 PAGE_QUESTION_UNREADABLE = (
     "I can read {site}, but I can't see the question itself in the page text. "
     "Practice sites often draw problems on the page in a way I can't read. "
@@ -116,8 +124,12 @@ ASK_FOR_QUESTION = (
 # "answer the question on ixl", "solve this question": an instruction to answer a
 # question the student has in mind but has not typed.
 _PAGE_QUESTION_ASK = re.compile(
-    r"^\s*(?:please\s+|can you\s+)?(?:answer|solve|do|work out)\s+"
-    r"(?:the|this|that|my)?\s*question\b",
+    r"\b(?:answer|solve|do|work out)\s+(?:the|this|that|my)?\s*question\b",
+    re.IGNORECASE,
+)
+# After "teach me" is stripped, the instruction is just "the question on the page".
+_QUESTION_ON_PAGE = re.compile(
+    r"^\s*(?:the|this|that)?\s*question\s+on\s+(?:the|this)\s+page\b",
     re.IGNORECASE,
 )
 # "what is the answer to 2+2": the wrapper adds nothing to the maths.
@@ -129,8 +141,10 @@ _ANSWER_TO = re.compile(
 
 def asks_for_page_question(question: str) -> bool:
     text = question or ""
-    return bool(_PAGE_QUESTION_ASK.search(text)) or bool(
-        re.search(r"answer\s+(?:on|to)\s+the\s+page", text, re.IGNORECASE)
+    return bool(
+        _PAGE_QUESTION_ASK.search(text)
+        or _QUESTION_ON_PAGE.match(text)
+        or re.search(r"answer\s+(?:on|to)\s+the\s+page", text, re.IGNORECASE)
     )
 
 

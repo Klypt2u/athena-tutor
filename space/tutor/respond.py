@@ -21,6 +21,8 @@ from .answer import (
     ground,
     is_greeting,
     page_question_note,
+    page_site,
+    PAGE_UNREADABLE,
     strip_question_wrapper,
 )
 from .arith import try_solve, undefined_reason
@@ -118,6 +120,11 @@ def answer(
 
     query = memory.followup_query(session, question) if session and page is None else question
     grounded = ground(query, page)
+    if grounded.unreadable:
+        return finish(
+            PAGE_UNREADABLE.format(site=page_site(page)),
+            topic=page.title if page is not None else "",
+        )
     sources, title = grounded.sources, grounded.title
 
     if teach:

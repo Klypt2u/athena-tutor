@@ -50,7 +50,9 @@ from .answer import (
     ground,
     is_greeting,
     page_question_note,
+    page_site,
     strip_question_wrapper,
+    PAGE_UNREADABLE,
     GREETING_REPLY,
 )
 from .arith import try_solve, undefined_reason
@@ -263,6 +265,11 @@ def prepare(
             grounded.title or None,
         )
         topic = reference_title or topic
+        if grounded.unreadable:
+            # The scrape was the site's menu. Say so rather than quoting it.
+            note = PAGE_UNREADABLE.format(site=page_site(page))
+            context, sources, reference_title = "", [], None
+            topic = page.title if page is not None else topic
 
     prompt = build_prompt(grade, subject, question, context=context, calculation=calculation)
     return Prepared(
